@@ -86,7 +86,14 @@ public class AuthService {
 
         return new AuthResponse(token, user.getName(), user.getEmail(), roleName);
     }
-
+        // Marks the session as revoked, so the token stops working immediately
+    @Transactional
+    public void logout(String token) {
+        sessionRepository.findByToken(token).ifPresent(session -> {
+            session.setRevoked(true);
+            sessionRepository.save(session);
+        });
+    }
     // Same message for wrong email and wrong password, so nobody can discover which emails exist
     private ResponseStatusException invalidLogin() {
         return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
