@@ -11,5 +11,6 @@ public interface JobListingRepository extends JpaRepository<JobListing, Long> {
     List<JobListing> findByStatus(String status);
 
     List<JobListing> findByEmployerId(Long employerId);
+        long countByStatus(String status);
 }
 
