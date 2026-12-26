@@ -1,9 +1,17 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api";
+import { useAuth } from "../AuthContext";
+
+const homeByRole = {
+  ADMIN: "/admin",
+  EMPLOYER: "/employer",
+  APPLICANT: "/applicant",
+};
 
 export default function Register() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -11,7 +19,6 @@ export default function Register() {
     role: "APPLICANT",
   });
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
@@ -21,12 +28,9 @@ export default function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-    setSuccess("");
     setLoading(true);
     try {
       await api.post("/auth/register", form);
-      setSuccess("Account created! Redirecting to login...");
-      setTimeout(() => navigate("/login"), 1200);
     } catch (err) {
       if (!err.response) {
         setError("Cannot reach the server. Is the backend running?");
@@ -37,6 +41,16 @@ export default function Register() {
       } else {
         setError("Something went wrong. Please try again.");
       }
+      setLoading(false);
+      return;
+    }
+
+    // Account created: log in automatically and open the dashboard
+    try {
+      const user = await login(form.email, form.password);
+      navigate(homeByRole[user.role] || "/");
+    } catch {
+      navigate("/login");
     } finally {
       setLoading(false);
     }
@@ -80,7 +94,6 @@ export default function Register() {
         </button>
       </form>
       {error && <p style={{ color: "crimson" }}>{error}</p>}
-      {success && <p style={{ color: "green" }}>{success}</p>}
       <p>
         Already have an account? <Link to="/login">Login</Link>
       </p>
