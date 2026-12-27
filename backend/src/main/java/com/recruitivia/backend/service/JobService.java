@@ -40,7 +40,7 @@ public class JobService {
 
     @Transactional(readOnly = true)
     public List<JobResponse> getOpenJobs() {
-        return jobListingRepository.findByStatus("OPEN")
+               return jobListingRepository.findByStatusWithEmployer("OPEN")
                 .stream()
                 .map(JobResponse::new)
                 .toList();
